@@ -566,7 +566,7 @@ holdBtn($("fwd"), 1); holdBtn($("back"), -1);
 /* drag to look, tap the floor to walk there */
 let drag = null, lookT = 0; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 cvs.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: me.yaw, pitch: me.pitch, t: performance.now(), moved: false }; cvs.setPointerCapture(e.pointerId); });
-cvs.addEventListener("pointermove", e => { if (!drag) return; if (e.pointerType === "mouse" && e.buttons === 0) { drag = null; return; } lookT = performance.now(); const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 7) { drag.moved = true; if (glide) glide = null; } if (!drag.moved) return; const k = 3.0 / Math.max(innerWidth, 380); me.yaw = drag.yaw - dx * k * 1.25; me.pitch = Math.max(-0.5, Math.min(0.55, drag.pitch + dy * k)); });
+cvs.addEventListener("pointermove", e => { if (!drag) return; if (e.pointerType === "mouse" && e.buttons === 0) { drag = null; return; } lookT = performance.now(); const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 7) { drag.moved = true; if (glide) glide = null; } if (!drag.moved) return; const k = (e.pointerType === "mouse" ? 3.0 : 1.4) / Math.max(innerWidth, 380); me.yaw = drag.yaw - dx * k * 1.25; me.pitch = Math.max(-0.5, Math.min(0.55, drag.pitch + dy * k)); });
 cvs.addEventListener("pointerup", e => {
   if (drag && !drag.moved && performance.now() - drag.t < 450) {
     const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
