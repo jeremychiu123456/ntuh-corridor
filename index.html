@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>長廊記得的事</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE formal course proposal for instructors; calm, factual
+   IDEA the corridor itself, walked from 常德街大門 north to 北端出口; a switch between today and the proposal
+   PICTURE full-screen 3D corridor with terrazzo, tiled wainscot, arches, hospital fittings; after = warm wall-wash and story bands
+   COLOUR plaster white chrome, one brick red accent; maroon hospital signs and lamp amber stay inside the scene
+   TYPE Noto Serif TC 700 for titles and panel years + Noto Sans TC
+   LAYOUT scene fills the screen; route list left (desktop) or sheet (phone); story card bottom; nav bar with previous and next stop */
+:root{color-scheme:light dark;--card:light-dark(#fffffff2,#1d1814f2);--ink:light-dark(#1d1b19,#f1ebe4);--mute:light-dark(#6b645c,#b3a99e);--line:light-dark(#e4ddd4,#3a312a);--brick:light-dark(#9b4a33,#d67559);--soft:light-dark(#f4efe8,#2a221c);--bg:light-dark(#fff,#15110e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#2a2622;overflow:hidden}
+body{color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+h1,h2,h3,.serif{font-family:"Noto Serif TC","Songti TC","STSong","PMingLiU",serif;font-weight:700}
+a{color:var(--brick);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px #0003}
+.top{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.top>*{pointer-events:auto}
+.ttl{padding:9px 14px}
+.ttl h1{font-size:21px;line-height:1.2;margin:0}
+.ttl p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.right{display:flex;gap:8px;align-items:flex-start}
+.mode{display:flex;padding:4px;gap:4px}
+.mode button{border:0;background:none;padding:8px 14px;border-radius:4px;min-height:40px;font-weight:500}
+.mode button[aria-pressed=true]{background:var(--brick);color:#fff}
+.info{border:1px solid var(--line);border-radius:4px;min-height:48px;padding:0 12px;background:var(--card)}
+.route{position:fixed;left:12px;top:84px;bottom:92px;width:250px;padding:10px 8px 10px 10px;display:flex;flex-direction:column}
+.route h2{font-size:15px;margin:0 0 6px 4px}
+.route .list{position:relative;overflow:auto;flex:1;padding-left:16px}
+.route .rail{position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.route .me{position:absolute;left:2px;top:0;width:12px;height:12px;border-radius:50%;background:var(--brick);border:2px solid var(--bg);transform:translateY(-50%)}
+.route button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 6px;border-radius:4px;line-height:1.35}
+.route button:hover,.route button.on{background:var(--soft)}
+.route b{display:block;font-size:12.5px;color:var(--brick);font-weight:700}
+.route span{font-size:13.5px}
+.legend{position:fixed;right:12px;top:76px;width:min(330px,calc(100vw - 24px));padding:10px 14px;font-size:14px;line-height:1.55}
+.legend .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.legend h2{font-size:16px;margin:0}
+.legend ol{margin:0;padding-left:1.3em}
+.legend li{margin-bottom:4px}
+.legend small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.legend .row{margin-top:8px}
+.legend .row button{border:1px solid var(--line);background:none;border-radius:4px;padding:4px 10px;font-size:13px;min-height:36px}
+.legend.min ol,.legend.min small,.legend.min .row{display:none}.legend.min .lh{margin:0}
+.fold{border:0;background:none;font-size:13px;color:var(--mute);padding:0 6px;min-height:36px}
+.story{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:min(580px,calc(100vw - 24px));padding:14px 16px;display:none}
+.story.on{display:block}
+.story .lay{font-size:12.5px;font-weight:700;color:var(--brick);padding-right:36px}
+.story h3{font-size:19px;margin:2px 0 4px;line-height:1.35}
+.story p{margin:0;font-size:15px}
+.story .sm{font-size:13.5px;color:var(--mute);margin-top:6px}
+.story .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.story .row button{border:1px solid var(--brick);color:var(--brick);background:none;border-radius:4px;min-height:40px;padding:0 12px}
+.story .row button.solid{background:var(--brick);color:#fff}
+.story .x{position:absolute;right:6px;top:6px;border:0;background:none;min-width:40px;min-height:40px;font-size:18px;color:var(--mute)}
+.nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px}
+.nav button{border:0;background:var(--soft);border-radius:4px;min-width:48px;min-height:48px;padding:0 12px;font-size:15px}
+.nav button[aria-pressed=true]{background:var(--brick);color:#fff}
+.nav .where{min-width:11em;background:none;font-size:14px;color:var(--brick);font-weight:700;padding:0 8px;line-height:1.3}
+.nav .where small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.veil{position:fixed;inset:0;background:#15110ecc;display:grid;place-items:center;padding:16px;z-index:10}
+.veil[hidden]{display:none}
+.dlg{position:relative;max-width:640px;width:100%;max-height:calc(100svh - 32px);overflow:auto;padding:24px 26px}
+.dlg h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 4px}
+.dlg h3{font-size:19px;margin:18px 0 6px}
+.dlg .sub{color:var(--mute);margin:0 0 14px}
+.dlg p{margin:0 0 10px}
+.dlg .how{font-size:14px;background:var(--soft);padding:10px 12px;border-radius:4px}
+.dlg .note{font-size:13px;color:var(--mute)}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dlg .row button{min-height:46px;padding:0 18px;border-radius:4px;border:1px solid var(--brick);background:none;color:var(--brick);font-weight:700}
+.dlg .row button.solid{background:var(--brick);color:#fff}
+.dlg blockquote{margin:10px 0;padding:2px 0 2px 14px;border-left:3px solid var(--brick);font-family:"Noto Serif TC",serif;font-size:17px}
+.dlg cite{display:block;font:13px/1.5 "Noto Sans TC",sans-serif;color:var(--mute);font-style:normal;margin-top:4px}
+.dlg img{width:100%;height:auto;display:block;border-radius:3px}
+.dlg figcaption{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.dlg figure{margin:8px 0}
+.dlg ol{padding-left:1.3em;font-size:14px}
+.dlg .x{position:sticky;top:0;float:right;border:1px solid var(--line);background:var(--card);border-radius:4px;min-height:44px;min-width:44px}
+.sheet .route-list button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;min-height:52px}
+.sheet .route-list b{color:var(--brick);font-size:14px;white-space:nowrap;min-width:5.6em}
+.sheet .route-list small{color:var(--mute)}
+.err{position:fixed;inset:0;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
+.tip{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 14px;font-size:14px;pointer-events:none;opacity:0;transition:opacity .4s}
+.tip.on{opacity:1}
+@media(max-width:860px){
+.route,.nav .walk{display:none}
+.top{flex-wrap:wrap;gap:8px}
+.ttl{flex:1 1 100%;padding:7px 12px}.ttl h1{font-size:18px}.ttl p{font-size:12px}
+.right{flex:1 1 100%;justify-content:space-between}
+.legend{top:140px;max-height:38svh;overflow:auto;padding:6px 12px}
+.story{bottom:80px;max-height:44svh;overflow:auto}
+.nav{left:12px;right:12px;transform:none;bottom:10px}
+.nav .where{flex:1;min-width:0}
+}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="臺大醫院西址中央走廊的 3D 模擬"></div>
+<div class="top">
+<div class="ttl card"><h1>長廊記得的事</h1><p>臺大醫院西址中央走廊人文策展提案・3D 模擬</p></div>
+<div class="right">
+<div class="mode card" role="group" aria-label="切換現況與改造後"><button id="mNow" aria-pressed="true">現況</button><button id="mAfter" aria-pressed="false">改造後</button></div>
+<button class="info" id="fs" hidden>全螢幕</button><button class="info" id="openAbout">說明與出處</button>
+</div>
+</div>
+<aside class="route card" aria-label="導覽地點"><h2>導覽地點（南→北）</h2><div class="list" id="list"><i class="rail"></i><i class="me" id="meDot"></i></div></aside>
+<section class="legend card min" id="legend" aria-live="polite"></section>
+<section class="story card" id="story" aria-live="polite"></section>
+<nav class="nav card" aria-label="移動">
+<button id="prev" aria-label="上一站">◀</button>
+<button class="walk" id="back" aria-label="後退">▼</button>
+<button class="walk" id="fwd" aria-label="前進">▲</button>
+<button class="where" id="where" aria-label="開啟地點清單">常德街大門<small>點此選擇地點</small></button>
+<button id="next" aria-label="下一站">▶</button>
+<button id="auto" aria-pressed="false">自動導覽</button>
+</nav>
+<div class="tip card" id="tip">點地面可走到該處，拖曳可環視</div>
+
+<div class="veil" id="intro">
+<div class="dlg card">
+<h2>長廊記得的事</h2>
+<p class="sub">臺大醫院西址中央走廊人文策展提案・3D 模擬</p>
+<p>本模擬配合期末書面報告，以步行視角呈現西址中央走廊的現況與改造後樣貌。走廊自常德街大門向北延伸至北端出口，兩側依序連接一東西至六東西，南段於 1921 年完工。改造後，現有的短期攝影展換成沿線 14 塊常設院史展板，每一則都放在與內容相關的位置：路過者約 3 秒可辨識年份，停下約 15 秒可讀完說明，候診者可再延伸閱讀。</p>
+<p class="how">操作方式　點選地點清單或 ◀ ▶ 可直接移動到各展板；點地面可走到該處，拖曳畫面可環視。電腦另可用 W／↑ 前進、S／↓ 後退、A／D 轉向。右上角切換「現況」與「改造後」。</p>
+<p class="note">走廊長度、寬度、坡度、燈具與候診椅等設施位置均為示意，依臺大醫院官網文字與現場照片繪製，未經實測。</p>
+<div class="row"><button class="solid" id="goAfter">檢視改造後</button><button id="goNow">檢視現況</button></div>
+</div>
+</div>
+
+<div class="veil sheet" id="sheet" hidden>
+<div class="dlg card">
+<button class="x" data-close aria-label="關閉">✕</button>
+<h2 style="font-size:24px">導覽地點</h2>
+<p class="sub">由南往北排列，點選即移動至該處展板。</p>
+<div class="route-list" id="sheetList"></div>
+<div class="row"><button class="solid" id="sheetAuto">從頭自動導覽</button></div>
+</div>
+</div>
+
+<div class="veil" id="about" hidden>
+<div class="dlg card">
+<button class="x" data-close aria-label="關閉">✕</button>
+<h2>說明與出處</h2>
+<p class="sub">林軒名、邱健原（臺大醫學系三年級）。「醫療科技與人的對話：探索與體驗（一）」期末報告延伸資料，非臺大醫院官方網站。</p>
+<h3>模擬內容</h3>
+<p>走廊自常德街大門向北延伸，兩側依序連接一東西至六東西，景福通道於二東與三東之間自東側接入。依臺大醫院官網，走廊南端抬高，向北分段緩降，每段末端略為上升，以防病床車及輪椅前衝；模擬中的坡度依此描述繪製，幅度未經實測。地面、護牆磁磚、指示牌、候診椅、輪椅與攝影展等配置參考現場照片，數量與位置為示意。</p>
+<p>改造後的內容依書面報告繪製：拱內側加裝暖色（約 3000K）洗牆燈；告示整併為一套導引；現有的短期攝影展改為常設院史展板，展板僅使用護牆上方離地 130–170 cm 的白牆帶。洗腳台與 1979 嬰兒房兩則是書面報告細講的展板；其餘十二則取自報告的大事記與建築說明，展板位置為本模擬的示意，原則是設在候診椅對面或與內容相關的地點。吊頂開啟以古蹟調查許可為前提，實際是否拆除依調查結果決定。</p>
+<h3>現場照片對照</h3>
+<figure><img src="corridor.jpg" alt="中央走廊現況，格子吊頂、燈板和告示" loading="lazy" width="1012" height="1400"><figcaption>中央走廊現況。攝影：阿道，Wikimedia Commons，<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>，本組裁切</figcaption></figure>
+<h3>出處</h3>
+<ol>
+<li>臺大醫院官網〈西址〉：建築沿革、洗腳台、檜木牛皮地板、煤渣層、緩坡、天井、楊英風〈痌瘝在抱〉。<a href="https://www.ntuh.gov.tw/ntuh/Fpage.action?muid=3291&amp;fid=7822">連結</a></li>
+<li>臺大醫院〈兒醫大樓10週年慶海報展〉（2018）第 19、20 頁。<a href="https://www.ntuh.gov.tw/ckfinder_file/secret/files/%E6%99%AF%E9%80%9A%E5%B1%95%E5%8D%80.pdf">連結（PDF）</a></li>
+<li>臺大醫院秘書室〈院史室導覽〉：院史室開放公告、歷年展覽、線上環景導覽與影音導覽。<a href="https://www.ntuh.gov.tw/secret/Fpage.action?fid=8717">連結</a></li>
+<li>臺大醫院電子報〈腎誕 1000：臺大醫院腎臟移植 1000 例〉（2013）；臺大醫院 2018 年器官移植 50 週年新聞稿。<a href="https://epaper.ntuh.gov.tw/health/201308/PDF/%E8%85%8E%E8%AA%951000%E8%87%BA%E5%A4%A7%E9%86%AB%E9%99%A2%E8%85%8E%E8%87%9F%E7%A7%BB%E6%A4%8D1000%E4%BE%8B.pdf">連結（PDF）</a></li>
+<li>總統府新聞〈副總統主持景福通道啟用典禮〉（1995/6/19）。<a href="https://www.president.gov.tw/NEWS/22662">連結</a></li>
+<li>Flynn JE, et al. Light Des Appl 1977:6–15，經 NIST 文獻回顧 NISTIR 5119 轉述（原文未讀）：洗牆光讓空間顯得寬敞。</li>
+<li>《文化資產保存法》第 24 條；ICOMOS《Venice Charter》（1964）第 12、13 條。</li>
+<li>展板照片：洗腳台取自臺大醫院官網〈西址〉；1979 嬰兒房取自上列海報展第 19 頁；景福通道光廊由林軒名攝（2026/11）；走廊現況由阿道攝（CC BY-SA 4.0）。3D 模型為本組以 three.js 繪製。</li>
+</ol>
+</div>
+</div>
+
+<div class="veil" id="deep" hidden><div class="dlg card" id="deepBody"></div></div>
+
+<script src="panels.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const L = 225, HW = 2.2, EYE = 1.6, BAY = 5;
+const lin = (a, b, t) => a + (b - a) * t;
+const NUM = ["一", "二", "三", "四", "五", "六"];
+/* floor: south end high, each 28 m segment drops 16 cm then rises 3 cm (schematic) */
+const fy = s => { const k = Math.floor(s / 28), u = s - k * 28, base = -k * 0.13; return u < 24 ? base - 0.16 * u / 24 : base - 0.16 + 0.03 * (u - 24) / 4; };
+const WINGS = [20.4, 52.2, 78, 99, 120, 141];
+const JF = 66.6;
+const OPEN = [];
+WINGS.forEach(s => OPEN.push({ s, w: 3, side: 1 }, { s, w: 3, side: -1 }));
+OPEN.push({ s: JF, w: 4, side: 1 });
+const IMG = window.PANEL_IMG || {};
+const SRC_WEST = "臺大醫院官網〈西址〉";
+const STOPS = [
+  { id: "gate", s: 7.5, side: 1, place: "常德街大門・洗腳台", year: "日治時期", img: "footwash",
+    title: "入院洗腳，醫護人員換穿拖鞋",
+    body: "日治時期，進醫院前要在大門右側的洗腳台洗淨雙腳和木屐；走廊鋪檜木地板，上面再鋪牛皮，醫護人員要換拖鞋。",
+    deep: `<blockquote>「在日治時期，地板以檜木鋪設，上鋪牛皮，當時醫護人員均需換上拖鞋，以免損傷皮面地板。」<cite>${SRC_WEST}中央走廊介紹</cite></blockquote><p>據臺大醫院官網，日治時期臺灣仍屬農耕社會，民眾多穿木屐，因此規定進入醫院前須洗淨雙腳與木屐。洗腳台至今保留扶手、地面排水孔，以及拆除水龍頭後的痕跡。</p>`,
+    cap: "洗腳台，在西址大門入口右側。照片：臺大醫院官網〈西址〉", none: "洗腳台保留在大門入口右側，周邊沒有任何解說，經過的人無從得知它的用途與由來。" },
+  { id: "y1895", s: 17.5, side: 1, place: "大門內・一東西前", year: "1895", big: "1895",
+    title: "創院於大稻埕，1898 年遷到現址",
+    body: "臺大醫院 1895 年創立於大稻埕，1898 年遷到現在的位置。這條走廊所在的紅磚建築，是之後在原址整建而成。",
+    deep: `<p>醫院創立後三年即遷至現址；現存的紅磚建築自 1912 年起在原址分期整建。</p><p class="note">資料：本組書面報告大事記，依臺大醫院官網與院史室資料整理。</p>` },
+  { id: "brick", s: 27.5, side: 1, place: "一東西", year: "1912–1921", img: "corridor",
+    title: "紅磚建築整建，台基抬高半層",
+    body: "西址紅磚建築 1912 年開始整建，1921 年完工。大門前有石階，台基抬高半層樓，官網說這是古典建築的做法，可以防潮。",
+    deep: `<p>據臺大醫院官網，西址建築的台基抬高半層樓，屬古典建築的做法，可以防潮，適合醫院使用。紅磚建築自 1912 年開始整建，1921 年完工，1998 年列為臺北市市定古蹟。</p>`,
+    cap: "中央走廊現況。攝影：阿道，Wikimedia Commons，CC BY-SA 4.0" },
+  { id: "slag", s: 37.5, side: -1, place: "一東西至二東西之間", year: "建築", big: "20 cm",
+    title: "走廊地板裡的煤渣層",
+    body: "一東西到四東西是紅磚古建築。這一段走廊地板厚 30 到 50 公分，中間夾著 20 公分的煤渣層，用來防漏水、通風和防震。",
+    deep: `<p>據臺大醫院官網，一東西至四東西為紅磚古建築，走廊地板厚 30 至 50 公分，中間夾有約 20 公分的煤渣層，具有防漏、通風與防震的作用。這一則放在走廊地面最常被踩過、卻最少被注意的位置。</p>` },
+  { id: "slope", s: 47.5, side: 1, place: "二東西前", year: "建築", big: "緩坡",
+    title: "地面向北慢慢降低",
+    body: "走廊南端抬高半層樓，向北分段緩降，每降一段又稍微上升，官網說是為了阻止病床車或輪椅向前衝。",
+    deep: `<blockquote>走廊以緩坡分段下降，每段末端略為上升，目的在「阻止病床車或輪椅向前衝」。<cite>${SRC_WEST}</cite></blockquote><p>本模擬的地面依此描述起伏，坡度幅度未經實測。</p>` },
+  { id: "jingfu", s: 62.5, side: -1, place: "景福通道路口", year: "1995", img: "jingfu",
+    title: "景福通道啟用，連起東西兩址",
+    body: "1995 年 5 月院史室啟用，6 月景福通道啟用。從東址過來的人，走景福通道在二東和三東之間接進這條走廊。",
+    deep: `<p>景福通道於 1995 年 6 月啟用，連接東址與西址；同年 5 月院史室啟用。東址的病人與家屬多由此進入中央走廊，因此這個路口也是本提案計數人流的成效評估點。</p><p class="note">資料：總統府新聞（1995/6/19）；臺大醫院〈院史室導覽〉。</p>`,
+    cap: "景福通道形象光廊。攝影：林軒名（2026/11）",
+    extra: "成效評估點：改造前後各選同一平日時段，在此路口計數 1 分鐘內通過與駐足閱讀展板的人數。" },
+  { id: "kidney", s: 87.5, side: 1, place: "三東西", year: "1968", big: "1968",
+    title: "父親捐腎給兒子",
+    body: "1968 年，一位父親捐出腎臟給兒子，完成臺大醫院第一例腎臟移植。院方 2018 年的新聞稿稱這是亞洲第一例。",
+    deep: `<p>臺大醫院電子報〈腎誕 1000〉回顧，院內第一例腎臟移植為父親捐腎給兒子。院方 2018 年器官移植 50 週年新聞稿寫 1968 年 5 月 27 日完成亞洲第一例腎臟移植。原文未載病人姓名。</p>` },
+  { id: "relief", s: 107.5, side: -1, place: "四東西", year: "1980", big: "1980",
+    title: "楊英風浮雕〈痌瘝在抱〉",
+    body: "1980 年，雕塑家楊英風完成浮雕〈痌瘝在抱〉，刻畫醫師和護理師照顧病人的樣子。",
+    deep: `<p>據臺大醫院官網〈西址〉，楊英風的浮雕〈痌瘝在抱〉以醫師與護理師照護病人為題。「痌瘝在抱」意指把他人的病痛放在心上。浮雕的實際位置以院方標示為準，本模擬未標出。</p>` },
+  { id: "court", s: 127.5, side: 1, place: "五東西", year: "建築", big: "天井",
+    title: "棟與棟之間的天井與綠地",
+    body: "各棟之間留有天井或綠地，讓陽光和風進到走廊與病房。走廊另一側的窗外就是天井。",
+    deep: `<p>據臺大醫院官網，西址各棟之間留有天井或綠地，讓陽光與風進入室內。本模擬在五東西一帶的西側牆面畫出窗戶，窗外天井的實際位置以現場為準。</p>` },
+  { id: "e1991", s: 152.5, side: -1, place: "六東西・原攝影展牆面", year: "1991", big: "1991",
+    title: "東址落成，小兒部遷往東址",
+    body: "1991 年 8 月，小兒部病童搬到東址；同年 10 月東址落成。",
+    deep: `<p>據〈兒醫大樓10週年慶海報展〉第 20 頁，小兒部病童於 1991 年 8 月遷至東址。同年 10 月東址落成。</p><p>這一段牆面現在掛的是短期攝影展。改造後改為常設院史展板，讓走廊上的展示和這棟建築本身的歷史連在一起。</p>` },
+  { id: "heritage", s: 167.5, side: 1, place: "北段", year: "1998", big: "1998",
+    title: "西址列為臺北市市定古蹟",
+    body: "1998 年，西址紅磚建築列為臺北市市定古蹟。本提案的燈具和展板都以不鑽孔、可拆除為原則。",
+    deep: `<p>西址於 1998 年列為臺北市市定古蹟。依《文化資產保存法》第 24 條，古蹟的修復與再利用須經主管機關審查；本提案的洗牆燈具先送審，展板掛在既有掛軌或獨立板材上，拆除後不留痕跡。</p>` },
+  { id: "north", s: 202.5, side: -1, place: "北段・往兒童醫療大樓", year: "1979", img: "nursery",
+    title: "嬰兒房擁擠，許多新生兒睡在竹簍",
+    body: "1979 年，西址嬰兒房擁擠，許多新生兒沒有嬰兒床，只能睡在竹簍或茶几上。1991 年小兒部搬到東址，2008 年兒童醫院營運。",
+    deep: `<blockquote>「兒科早期在西址的嬰兒房及病房，空間狹小過於擁擠，許多新生兒無嬰兒床可睡，只能放置竹簍或茶几上。」<cite>臺大醫院〈兒醫大樓10週年慶海報展〉第 19 頁（2018）</cite></blockquote><p>1991 年 8 月小兒部病童遷至東址，2008 年兒童醫院正式營運。現今走廊北端出口通往兒童醫療大樓，因此這塊展板設於北段。嬰兒房當年在西址的確切位置，海報未載明。</p>`,
+    cap: "1979 年嬰兒房擁擠情形。照片：同上海報展第 19 頁", none: "這段走廊通往兒童醫療大樓，牆面目前沒有任何關於兒科在西址歷史的說明。" },
+  { id: "child", s: 212.5, side: 1, place: "北端出口前", year: "2008・2018", big: "2018",
+    title: "兒童醫院營運，十週年海報展在此展出",
+    body: "2008 年兒童醫院正式營運。2018 年 12 月到 2019 年 3 月，兒醫大樓十週年海報展的展區就包括這條走廊。",
+    deep: `<p>中央走廊曾多次舉辦院史相關展覽：2009 年中沙醫療團 30 週年回顧展、2018 年兒醫大樓十週年海報展，展期都只有數個月。本提案希望把短期展覽的內容，留成走廊上的常設展板。</p><p class="note">資料：臺大醫院〈院史室導覽〉歷年展覽。</p>` },
+  { id: "museum", s: 217.5, side: -1, place: "北端出口", year: "2025–2028", big: "2028",
+    title: "院史室閉館，醫院博物館預計 2028 年底啟用",
+    body: "院史室 2025 年 2 月起不再對外開放，醫院博物館預計 2028 年底啟用。這段期間，院方以線上環景導覽與影音導覽介紹院史。",
+    deep: `<p>院史室閉館到博物館啟用之間約有四年。本提案的展板第三層以 QR code 連結院方既有的<a href="https://www.ntuh.gov.tw/secret/Fpage.action?fid=8717">線上環景導覽與影音導覽</a>，讓走廊在這段期間承接院史介紹。</p>` }
+];
+const NONE = "此處目前沒有任何解說。";
+const placeName = s => { let b = STOPS[0]; for (const p of STOPS) if (p.s - 8 <= s) b = p; return s < 4 ? "常德街大門" : b.place; };
+
+/* route list */
+{
+  let h = "", sh = "";
+  STOPS.forEach((p, i) => {
+    h += `<button data-i="${i}"><b>${p.place}</b><span>${p.year}｜${p.title}</span></button>`;
+    sh += `<button data-i="${i}"><b>${p.year}</b><span>${p.place}<br><small>${p.title}</small></span></button>`;
+  });
+  $("list").insertAdjacentHTML("beforeend", h);
+  $("sheetList").innerHTML = sh;
+}
+
+const fail = msg => { $("stage").innerHTML = `<div class="err"><div class="card" style="padding:20px;max-width:440px;color:var(--ink)"><p>${msg}</p><p>可改至<a href="https://www.ntuh.gov.tw/secret/Fpage.action?fid=8717">臺大醫院院史室線上環景導覽</a>參考。</p></div></div>`; };
+let ok = typeof THREE !== "undefined", renderer;
+if (ok) { try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { ok = false; } }
+if (!ok) fail("此瀏覽器無法顯示 3D 畫面。");
+else {
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(68, 1, 0.05, 85);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+$("stage").appendChild(renderer.domElement);
+const cvs = renderer.domElement; cvs.tabIndex = 0; cvs.setAttribute("aria-label", "3D 走廊畫面");
+
+const cv = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const terr = cv(256, 256, (g, w, h) => { g.fillStyle = "#8d8a84"; g.fillRect(0, 0, w, h); for (let i = 0; i < 3200; i++) { g.fillStyle = ["#6f6b65", "#b3aea6", "#5c5650", "#a39a8e", "#d6d1c8"][i % 5]; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3); } g.strokeStyle = "#7a766f"; g.lineWidth = 2; g.strokeRect(0, 0, w, h); });
+terr.wrapS = terr.wrapT = THREE.RepeatWrapping;
+const tile = col => { const t = cv(128, 128, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .08})`; g.fillRect(rnd() * w, rnd() * h, 3, 3); } g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 3; g.strokeRect(0, 0, w, h); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+const grid = cv(128, 128, (g, w, h) => { g.fillStyle = "#eceeef"; g.fillRect(0, 0, w, h); g.strokeStyle = "#b4b8bb"; g.lineWidth = 3; g.strokeRect(0, 0, w, h); for (let i = 0; i < 160; i++) { g.fillStyle = "#d4d8da"; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+grid.wrapS = grid.wrapT = THREE.RepeatWrapping;
+const glowT = cv(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 118, 4, 64, 80, 80); r.addColorStop(0, "rgba(255,200,120,.95)"); r.addColorStop(.45, "rgba(255,185,100,.38)"); r.addColorStop(1, "rgba(255,175,90,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); const m = g.createLinearGradient(0, h, 0, 0); m.addColorStop(0, "rgba(0,0,0,0)"); m.addColorStop(0.3, "rgba(0,0,0,1)"); g.globalCompositeOperation = "destination-in"; g.fillStyle = m; g.fillRect(0, 0, w, h); });
+
+const M = o => new THREE.MeshLambertMaterial(Object.assign({ side: THREE.DoubleSide }, o));
+const mPlaster = M({ color: 0xf2eee5 }), mFloor = M({ map: terr }), mCeil = M({ map: grid }), mRoof = M({ color: 0xe9e1d4 }), mArch = M({ color: 0xe2dcd0 });
+const mTileA = M({ map: tile("#b7a57c") }), mTileB = M({ map: tile("#b98b74") }), mRail = M({ color: 0x3a2a22 }), mTray = M({ color: 0x9a9da0 });
+const mProp = M({ vertexColors: true }), mPerson = M({ vertexColors: true }), mLit = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const mIntra = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const mGlow = new THREE.MeshBasicMaterial({ map: glowT, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+
+/* batching: merge static parts per material to keep draw calls low */
+const BT = {}, NOW = [], AFTER = [];
+const mat4 = (x, y, z, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1));
+const put = (key, mat, geo, m, col = 0xffffff) => { (BT[key] = BT[key] || { mat, parts: [] }).parts.push({ g: geo, m, c: new THREE.Color(col) }); };
+const mergeGeo = parts => {
+  const P = [], N = [], U = [], C = [];
+  for (const { g, m, c } of parts) {
+    const h = g.index ? g.toNonIndexed() : g.clone(); h.applyMatrix4(m); if (!h.attributes.normal) h.computeVertexNormals();
+    const pa = h.attributes.position.array, na = h.attributes.normal.array, ua = h.attributes.uv ? h.attributes.uv.array : null, ca = h.attributes.color ? h.attributes.color.array : null;
+    for (let i = 0; i < pa.length / 3; i++) { P.push(pa[3 * i], pa[3 * i + 1], pa[3 * i + 2]); N.push(na[3 * i], na[3 * i + 1], na[3 * i + 2]); U.push(ua ? ua[2 * i] : 0, ua ? ua[2 * i + 1] : 0); if (ca) C.push(ca[3 * i], ca[3 * i + 1], ca[3 * i + 2]); else C.push(c.r, c.g, c.b); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
+  return geo;
+};
+const build = () => { for (const k in BT) { const mesh = new THREE.Mesh(mergeGeo(BT[k].parts), BT[k].mat); scene.add(mesh); if (k.endsWith("|now")) NOW.push(mesh); if (k.endsWith("|after")) AFTER.push(mesh); } };
+const G = {}; const box = (w, h, d) => G[`b${w},${h},${d}`] || (G[`b${w},${h},${d}`] = new THREE.BoxGeometry(w, h, d));
+const cyl = (r1, r2, h, n = 12, rz = 0) => { const k = `c${r1},${r2},${h},${n},${rz}`; if (!G[k]) { G[k] = new THREE.CylinderGeometry(r1, r2, h, n); if (rz) G[k].rotateZ(rz); } return G[k]; };
+const sph = (r, a = Math.PI) => new THREE.SphereGeometry(r, 12, 8, 0, Math.PI * 2, 0, a);
+/* a prefab is a list of [geo, x, y, z, colour, lit]; placed at (X, Y, Z) turned by ry */
+const place = (vis, parts, X, Y, Z, ry = 0) => { const base = mat4(X, Y, Z, ry); for (const [g, x, y, z, c, lit] of parts) put((lit ? "lit|" : "prop|") + vis, lit ? mLit : mProp, g, base.clone().multiply(mat4(x, y, z)), c); };
+
+/* strips that follow the sloping floor */
+const strip = (pts, n, mat, vmax) => {
+  const p = [], uv = [], ix = [];
+  for (let i = 0; i <= n; i++) { const [a, b, u] = pts(i / n); p.push(...a, ...b); uv.push(u, 0, u, vmax); }
+  for (let i = 0; i < n; i++) { const a = i * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); scene.add(m); return m;
+};
+const vstrip = (x, s0, s1, h0, h1, mat, us = 1) => strip(t => { const s = lin(s0, s1, t), f = fy(s); return [[x, f + h0, -s], [x, f + h1, -s], (s - s0) / us]; }, Math.max(1, Math.ceil((s1 - s0) / 2)), mat, (h1 - h0) / us);
+const hstrip = (x0, x1, s0, s1, h, mat, us = 1) => strip(t => { const s = lin(s0, s1, t), f = fy(s) + h; return [[x0, f, -s], [x1, f, -s], s / us]; }, Math.max(1, Math.ceil((s1 - s0) / 2)), mat, (x1 - x0) / us);
+
+const floorMesh = hstrip(-HW, HW, -1, L + 1, 0, mFloor, 1.4);
+hstrip(-HW, HW, -1, L + 1, 5.2, mRoof);
+NOW.push(hstrip(-HW, HW, 0, L, 2.9, mCeil, 0.6));
+
+/* walls with openings; tiled wainscot with a dark cap rail */
+const WAIN = 1.2;
+for (const side of [1, -1]) {
+  const x = side * HW, ops = OPEN.filter(o => o.side === side).sort((a, b) => a.s - b.s);
+  let s0 = -1;
+  for (const o of ops.concat([{ s: L + 200, w: 0 }])) {
+    const a = Math.min(o.s - o.w / 2, L + 1);
+    if (a > s0) {
+      vstrip(x, s0, a, 0, 5.2, mPlaster);
+      const cut = Math.max(s0, Math.min(a, 45));
+      if (cut > s0) vstrip(x - side * 0.012, s0, cut, 0, WAIN, mTileA, 0.3);
+      if (a > cut) vstrip(x - side * 0.012, cut, a, 0, WAIN, mTileB, 0.3);
+      vstrip(x - side * 0.03, s0, a, WAIN, WAIN + 0.08, mRail);
+    }
+    if (o.w) {
+      vstrip(x, a, o.s + o.w / 2, 2.4, 5.2, mPlaster);
+      const room = new THREE.Mesh(new THREE.BoxGeometry(5, 2.4, o.w), new THREE.MeshLambertMaterial({ color: o.w > 3 ? 0xe9dcc2 : 0xe3ddd2, side: THREE.BackSide }));
+      room.position.set(x + side * 2.5, fy(o.s) + 1.2, -o.s); scene.add(room);
+    }
+    s0 = o.s + o.w / 2;
+  }
+}
+
+/* arches every 5 m (skipped at wing openings) */
+const archShape = new THREE.Shape();
+archShape.moveTo(-HW, 0); archShape.lineTo(-1.9, 0); archShape.lineTo(-1.9, 2.2); archShape.absarc(0, 2.2, 1.9, Math.PI, 0, true);
+archShape.lineTo(1.9, 0); archShape.lineTo(HW, 0); archShape.lineTo(HW, 5.2); archShape.lineTo(-HW, 5.2); archShape.lineTo(-HW, 0);
+const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.45, bevelEnabled: false, curveSegments: 28 }); archGeo.translate(0, 0, -0.225);
+const intra = (() => {
+  const pts = []; for (let i = 0; i <= 6; i++) pts.push([-1.89, i / 6 * 2.2]);
+  for (let i = 1; i < 32; i++) { const a = Math.PI - i / 32 * Math.PI; pts.push([1.89 * Math.cos(a), 2.2 + 1.89 * Math.sin(a)]); }
+  for (let i = 6; i >= 0; i--) pts.push([1.89, i / 6 * 2.2]);
+  const p = [], c = [], ix = [];
+  pts.forEach(([x, y], i) => { const t = y < 1.9 ? Math.max(0, (y - 0.9) / 1.0) : Math.max(0.4, 1 - (y - 1.9) / 2.6); p.push(x, y, 0.226, x, y, -0.226); const r = lin(0.92, 1.0, t), gg = lin(0.86, 0.84, t), b = lin(0.78, 0.6, t); c.push(r, gg, b, r, gg, b); if (i) { const a = (i - 1) * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g;
+})();
+const glowGeo = new THREE.PlaneGeometry(2.1, 3.1);
+const ARCH_S = [];
+for (let s = BAY; s < L; s += BAY) {
+  if (OPEN.some(o => Math.abs(o.s - s) < o.w / 2 + 0.6)) continue;
+  ARCH_S.push(s); const f = fy(s);
+  put("arch|both", mArch, archGeo, mat4(0, f, -s));
+  put("intra|after", mIntra, intra, mat4(0, f, -s));
+  for (const side of [1, -1]) {
+    for (const dz of [1.26, -1.26]) put("glow|after", mGlow, glowGeo, mat4(side * 2.17, f + 2.55, -s + dz, -side * Math.PI / 2));
+    place("after", [[box(0.12, 0.08, 0.3), 0, 0, 0, 0x5d5a56]], side * 1.8, f + 1.75, -s);
+  }
+}
+
+/* today: ceiling light panels, cluttered signs and paper notices */
+for (let s = 2.5; s < L; s += 2.5) place("now", [[box(0.6, 0.02, 1.2), 0, 0, 0, 0xf5f9ff, 1]], 0, fy(s) + 2.885, -s);
+const cluttMats = ["#2f6f9e", "#3c7f5a", "#c79a2a", "#7a3a3a"].map(bg => new THREE.MeshLambertMaterial({ map: cv(256, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.fillRect(14, 18, 90 + rnd() * 60, 10); g.fillRect(14, 36, 60 + rnd() * 80, 8); g.beginPath(); g.moveTo(w - 40, 20); g.lineTo(w - 18, 32); g.lineTo(w - 40, 44); g.fill(); }) }));
+for (let s = 4; s < L; s += 4 + rnd() * 4) { const m = new THREE.Mesh(box(1.2, 0.3, 0.03), pick(cluttMats)); m.position.set((rnd() * 2 - 1) * 0.8, fy(s) + 2.6, -s); scene.add(m); NOW.push(m); }
+const paper = [0xffffff, 0xf3e3a1, 0xd9e8f2, 0xf2d0c4, 0xdfeed8, 0xffffff];
+for (const s of ARCH_S) for (const side of [1, -1]) {
+  const n = 1 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) place("now", [[box(0.3 + rnd() * 0.2, 0.42 + rnd() * 0.15, 0.01), 0, 0, 0, pick(paper)]], side * 2.18, fy(s) + 1.45 + rnd() * 0.55, -(s + 0.7 + i * 0.45), -side * Math.PI / 2);
+}
+
+/* hospital fittings (positions schematic) */
+const chairRow = n => { const a = []; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.52; a.push([box(0.46, 0.06, 0.44), x, 0.45, 0, 0x2d3036], [box(0.46, 0.42, 0.05), x, 0.72, -0.21, 0x2d3036]); } a.push([box(n * 0.52, 0.05, 0.05), 0, 0.38, 0, 0x8b8f94], [box(0.05, 0.4, 0.4), -n * 0.26, 0.2, 0, 0x8b8f94], [box(0.05, 0.4, 0.4), n * 0.26, 0.2, 0, 0x8b8f94]); return a; };
+const wheel = (col = 0x2f4f6f) => [[box(0.46, 0.05, 0.44), 0, 0.5, 0, col], [box(0.46, 0.46, 0.04), 0, 0.76, -0.22, col], [cyl(0.3, 0.3, 0.04, 16, Math.PI / 2), -0.27, 0.31, -0.05, 0x3a3d42], [cyl(0.3, 0.3, 0.04, 16, Math.PI / 2), 0.27, 0.31, -0.05, 0x3a3d42], [box(0.5, 0.04, 0.04), 0, 1.0, -0.26, 0x6b6e72], [cyl(0.07, 0.07, 0.04, 8, Math.PI / 2), -0.2, 0.07, 0.3, 0x3a3d42], [cyl(0.07, 0.07, 0.04, 8, Math.PI / 2), 0.2, 0.07, 0.3, 0x3a3d42]];
+const bin = [[cyl(0.27, 0.24, 0.95, 14), 0, 0.475, 0, 0x2f6b3a], [cyl(0.29, 0.29, 0.06, 14), 0, 0.97, 0, 0x285a31]];
+const hydrant = [[box(0.7, 0.95, 0.18), 0, 0, 0, 0xb3302a], [box(0.5, 0.12, 0.01), 0, 0.25, 0.095, 0xffffff, 1]];
+const kiosk = [[box(0.5, 1.2, 0.42), 0, 0.6, 0, 0xd8dbde], [box(0.42, 0.32, 0.03), 0, 1.32, 0.1, 0x8fc1e3, 1], [box(0.5, 0.36, 0.06), 0, 1.32, 0.06, 0xd8dbde]];
+const desk = [[box(2.4, 0.95, 0.6), 0, 0.475, 0, 0x8a5a3a], [box(2.5, 0.05, 0.7), 0, 0.97, 0, 0xd9c7a8], [box(1.0, 0.3, 0.02), 0, 1.25, 0.25, 0xffffff, 1]];
+const sanit = [[cyl(0.025, 0.025, 1.1, 8), 0, 0.55, 0, 0x8b8f94], [box(0.14, 0.22, 0.1), 0, 1.15, 0, 0xf2f2f2], [cyl(0.18, 0.18, 0.03, 12), 0, 0.015, 0, 0x8b8f94]];
+const tv = [[box(1.3, 0.76, 0.06), 0, 0, 0, 0x1e1f22], [box(1.22, 0.68, 0.01), 0, 0, 0.035, 0x5d86a8, 1]];
+const board = () => { const a = [[box(1.2, 0.9, 0.04), 0, 0, 0, 0x6e4a32], [box(1.08, 0.78, 0.01), 0, 0, 0.025, 0x2f5b45]]; for (let i = 0; i < 5; i++) a.push([box(0.22, 0.3, 0.005), -0.4 + i * 0.2, (rnd() - 0.5) * 0.35, 0.032, pick(paper)]); return a; };
+const frame = col => [[box(0.62, 0.82, 0.03), 0, 0, 0, 0x7b3b26], [box(0.54, 0.74, 0.005), 0, 0, 0.017, 0xf4f1ea], [box(0.36, 0.5, 0.005), 0, 0.03, 0.021, col, 1]];
+const win = [[box(1.3, 1.9, 0.08), 0, 0, 0, 0x7a4a34], [box(1.16, 1.76, 0.01), 0, 0, -0.03, 0xdcebe2, 1], [box(0.05, 1.76, 0.03), 0, 0, 0, 0x7a4a34], [box(1.16, 0.05, 0.03), 0, 0.3, 0, 0x7a4a34]];
+const exitS = [[box(0.46, 0.17, 0.05), 0, 0, 0, 0x2f9e55, 1]];
+const onWall = (vis, parts, s, side, y, inset = 0.1) => place(vis, parts, side * (HW - inset), fy(s) + y, -s, -side * Math.PI / 2);
+const onFloor = (vis, parts, s, side, inset) => place(vis, parts, side * (HW - inset), fy(s), -s, -side * Math.PI / 2);
+/* entrance: volunteer desk, kiosks, parked wheelchairs */
+onFloor("both", desk, 11, -1, 0.45); onFloor("both", kiosk, 13.6, -1, 0.35); onFloor("both", kiosk, 14.4, -1, 0.35);
+for (const s of [12.2, 12.9, 13.6]) onFloor("both", wheel(), s, 1, 0.45);
+onFloor("both", sanit, 9.2, 1, 0.3); onFloor("both", sanit, 64.2, -1, 0.3);
+/* waiting chairs opposite the panels */
+for (const p of STOPS.slice(1)) if (p.s < 215) onFloor("both", chairRow(5), p.s, -p.side, 0.42);
+onFloor("both", chairRow(4), 186, -1, 0.42);
+for (const [s, side] of [[24.6, -1], [69.8, -1], [114, 1], [158.5, 1], [194, 1]]) onFloor("both", bin, s, side, 0.4);
+for (const [s, side] of [[44, -1], [94, -1], [134, -1], [184, 1], [214, 1]]) onWall("both", hydrant, s, side, 1.05, 0.1);
+onWall("both", tv, 117, 1, 2.2, 0.08); onWall("both", tv, 58, -1, 2.2, 0.08);
+for (const [s, side] of [[24, -1], [34, -1], [74, -1], [104, -1], [139, 1], [176, -1]]) onWall("now", board(), s, side, 1.75, 0.04);
+for (const s of [111.2, 116.2, 126.2, 131.2, 136.2]) onWall("both", win, s, -1, 2.25, 0.0);
+/* today: a short-term photo exhibition; the proposal replaces it with the history panel */
+const photoCols = [0x37507a, 0x6a7c4f, 0x8c6a4a, 0x4b6d8f, 0x7a4f5f, 0x5b6b3c];
+for (let i = 0; i < 6; i++) { const s = 150.9 + i * 1.0 + (i > 2 ? 2.1 : 0); onWall("now", frame(photoCols[i]), s, -1, 2.05, 0.03); onWall("now", [[box(0.01, 0.75, 0.01), 0, 0, 0, 0x9a9a9a]], s, -1, 2.85, 0.03); onWall("now", [[box(0.2, 0.26, 0.005), 0, 0, 0, 0xf6f6ef]], s, -1, 1.05, 0.02); }
+place("both", exitS, 0, fy(0.3) + 3.55, -0.3, Math.PI); place("both", exitS, 0, fy(L) + 3.55, -(L - 0.3), 0);
+for (const s of WINGS) for (const side of [1, -1]) place("both", exitS, side * 2.18, fy(s) + 2.6, -(s + 0.9), -side * Math.PI / 2);
+for (const side of [1, -1]) NOW.push(hstrip(side * (HW - 0.25), side * (HW - 0.02), 0, L, 2.72, mTray));
+
+/* footwash basin by the gate (position schematic) */
+place("both", [[box(1.3, 0.38, 0.55), 0, 0.19, 0, 0x9c968c], [box(1.1, 0.02, 0.4), 0, 0.385, 0, 0x77726b], [cyl(0.025, 0.025, 0.9, 8), -0.55, 0.45, -0.2, 0x5c554f], [cyl(0.025, 0.025, 0.9, 8), 0.55, 0.45, -0.2, 0x5c554f], [cyl(0.025, 0.025, 1.12, 8, Math.PI / 2), 0, 0.9, -0.2, 0x5c554f]], 1.85, fy(3), -3, Math.PI / 2);
+
+/* south gate and north exit walls */
+const doorShape = new THREE.Shape();
+doorShape.moveTo(-HW, 0); doorShape.lineTo(-1.1, 0); doorShape.lineTo(-1.1, 2.4); doorShape.absarc(0, 2.4, 1.1, Math.PI, 0, true); doorShape.lineTo(1.1, 0); doorShape.lineTo(HW, 0); doorShape.lineTo(HW, 5.2); doorShape.lineTo(-HW, 5.2); doorShape.lineTo(-HW, 0);
+const doorGeo = new THREE.ShapeGeometry(doorShape, 24);
+const mDay = new THREE.MeshBasicMaterial({ color: 0xfbf6ea, side: THREE.DoubleSide });
+for (const [s, back] of [[-0.6, -1.4], [L + 0.6, L + 1.4]]) {
+  const ss = Math.max(0, Math.min(L, s));
+  const d = new THREE.Mesh(doorGeo, mPlaster); d.position.set(0, fy(ss), -s); scene.add(d);
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(4, 5), mDay); sky.position.set(0, fy(ss) + 2, -back); scene.add(sky);
+}
+
+/* textured signs and panels: drawn now, redrawn once fonts and photos load */
+const TEX = [];
+const texMesh = (w, h, draw, cw, ch, x, y, z, ry, vis = "both") => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
+  if (vis === "now") NOW.push(m); if (vis === "after") AFTER.push(m);
+  const job = () => { if (m.material.map) m.material.map.dispose(); m.material.map = cv(cw, ch, draw); m.material.needsUpdate = true; };
+  job(); TEX.push(job); return m;
+};
+const SERIF = '"Noto Serif TC","Songti TC",serif', SANS = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
+WINGS.forEach((s, i) => {
+  const n = i + 1, c = NUM[i];
+  const draw = flip => (g, W, H) => {
+    g.fillStyle = "#4e1c20"; g.fillRect(0, 0, W, H); g.fillStyle = "#3a1417"; g.fillRect(0, 0, W, 76);
+    g.fillStyle = "#fff"; g.textBaseline = "middle"; g.font = `700 56px ${SANS}`; g.textAlign = "center"; g.fillText(String(n), W / 2, 39);
+    g.font = `700 40px ${SANS}`; g.textAlign = "left"; g.fillText(`← ${c}${flip ? "東" : "西"}  ${flip ? "East" : "West"} ${n}`, 30, 39);
+    g.textAlign = "right"; g.fillText(`${c}${flip ? "西" : "東"}  ${flip ? "West" : "East"} ${n} →`, W - 30, 39);
+    g.textAlign = "center"; g.font = `500 50px ${SANS}`; g.fillText(`${c}東・${c}西`, W / 2, 166);
+  };
+  const y = fy(s - 3) + 2.45, z = -(s - 3);
+  texMesh(1.7, 0.42, draw(false), 1024, 256, 0, y, z + 0.012, 0);
+  texMesh(1.7, 0.42, draw(true), 1024, 256, 0, y, z - 0.012, Math.PI);
+  place("both", [[box(1.72, 0.44, 0.02), 0, 0, 0, 0x2a1012], [box(0.03, 0.25, 0.03), -0.6, 0.33, 0, 0x333333], [box(0.03, 0.25, 0.03), 0.6, 0.33, 0, 0x333333]], 0, y, z);
+  for (const side of [1, -1]) texMesh(0.34, 0.42, (g, W, H) => { g.fillStyle = "#f7f7f5"; g.fillRect(0, 0, W, H); g.fillStyle = "#1f5fae"; g.font = `700 150px ${SANS}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), W / 2, 110); g.fillStyle = "#222"; g.font = `700 58px ${SANS}`; g.fillText(`${c}${side > 0 ? "東" : "西"}`, W / 2, 232); g.font = `500 36px ${SANS}`; g.fillText(`${side > 0 ? "East" : "West"} ${n}`, W / 2, 284); }, 256, 320, side * 2.17, fy(s) + 1.95, -(s - 2.0), -side * Math.PI / 2);
+});
+texMesh(1.4, 0.36, (g, W, H) => { g.fillStyle = "#4e1c20"; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; g.textBaseline = "middle"; g.font = `700 78px ${SANS}`; g.fillText("景福通道", 36, 96); g.font = `500 44px ${SANS}`; g.fillText("往東址  To East Campus →", 40, 196); }, 768, 256, 2.17, fy(JF) + 2.62, -JF, -Math.PI / 2);
+texMesh(1.8, 0.4, (g, W, H) => { g.fillStyle = "#4e1c20"; g.fillRect(0, 0, W, H); g.fillStyle = "#fff"; g.textBaseline = "middle"; g.font = `700 76px ${SANS}`; g.fillText("北端出口", 40, 84); g.font = `500 42px ${SANS}`; g.fillText("往兒童醫療大樓 ↑", 44, 172); }, 900, 230, 0, fy(L) + 3.15, -(L + 0.5), 0);
+
+const imgs = {};
+const wrap = (g, text, x, y, maxW, lh) => { let line = ""; for (const ch of text) { if (g.measureText(line + ch).width > maxW) { g.fillText(line, x, y); line = ""; y += lh; } line += ch; } g.fillText(line, x, y); };
+const panelDraw = p => (g, W, H) => {
+  g.fillStyle = "#f8f4ee"; g.fillRect(0, 0, W, H);
+  const im = p.img && imgs[p.img];
+  if (im) { const r = Math.max(620 / im.width, H / im.height), w = im.width * r, h = im.height * r; g.save(); g.beginPath(); g.rect(0, 0, 620, H); g.clip(); g.drawImage(im, (620 - w) / 2, (H - h) / 2, w, h); g.restore(); }
+  else { g.fillStyle = "#efe4d3"; g.fillRect(0, 0, 620, H); g.fillStyle = "#9b4a33"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${(p.big || "").length > 4 ? 150 : 190}px ${SERIF}`; g.fillText(p.big || p.year, 310, H / 2 + 6); g.textAlign = "left"; }
+  g.textBaseline = "alphabetic"; g.fillStyle = "#9b4a33"; g.font = `700 92px ${SERIF}`; g.fillText(p.year, 670, 118);
+  g.fillStyle = "#1d1b19"; g.font = `700 56px ${SERIF}`; g.fillText(p.title, 670, 200);
+  g.fillStyle = "#4a443e"; g.font = `500 36px ${SANS}`; wrap(g, p.body, 672, 270, 1060, 50);
+  g.fillStyle = "#1d1b19"; const q = 170, qx = W - q - 40, qy = 40;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if ((i < 3 && j < 3) || (i > 5 && j < 3) || (i < 3 && j > 5) || ((i * 7 + j * 3 + Math.round(p.s)) % 5 < 2)) g.fillRect(qx + i * q / 9, qy + j * q / 9, q / 9, q / 9);
+  g.fillStyle = "#6b645c"; g.font = `500 26px ${SANS}`; g.textAlign = "center"; g.fillText("院方線上導覽", qx + q / 2, qy + q + 40); g.fillText("（示意）", qx + q / 2, qy + q + 74); g.textAlign = "left";
+  g.fillStyle = "#9b4a33"; g.fillRect(0, H - 8, W, 8);
+};
+for (const p of STOPS) {
+  p.mesh = texMesh(1.8, 0.45, panelDraw(p), 2048, 512, p.side * 2.165, fy(p.s) + 1.5, -p.s, -p.side * Math.PI / 2, "after");
+  put("glow|after", mGlow, new THREE.PlaneGeometry(2.6, 1.7), mat4(p.side * 2.16, fy(p.s) + 1.75, -p.s, -p.side * Math.PI / 2));
+}
+build();
+
+/* people: walkers, wheelchair users, a stretcher with a nurse */
+const person = (coat, pants = 0x2f2c29, seated = false, dz = 0) => [[box(0.3, seated ? 0.2 : 0.8, seated ? 0.4 : 0.22), 0, seated ? 0.62 : 0.4, dz + (seated ? 0.12 : 0), pants], [cyl(0.19, 0.17, 0.62, 10), 0, seated ? 0.95 : 1.12, dz, coat], [sph(0.12), 0, seated ? 1.38 : 1.57, dz, 0xc9a88a], [sph(0.126, 1.3), 0, seated ? 1.4 : 1.59, dz, 0x2a2420], [box(0.14, 0.07, 0.04), 0, seated ? 1.35 : 1.54, dz + 0.11, 0xeeeeee]];
+const mk = parts => { const m = new THREE.Mesh(mergeGeo(parts.map(([g, x, y, z, c]) => ({ g, m: mat4(x, y, z), c: new THREE.Color(c) }))), M({ vertexColors: true, transparent: true })); scene.add(m); return m; };
+const COATS = [0x5d6b7c, 0x8a6a58, 0xeeeae2, 0x56664f, 0x7b5c74, 0x3f4650, 0xb59b7a, 0xe7b9c3, 0x9b3d3a, 0xd8d2c4];
+const people = [];
+for (let i = 0; i < 28; i++) {
+  const kind = i % 9 === 4 ? "wheel" : i % 14 === 7 ? "bed" : "walk";
+  let parts;
+  if (kind === "walk") parts = person(pick(COATS), pick([0x2f2c29, 0x3b4552, 0x6b5a48]));
+  else if (kind === "wheel") parts = wheel(0x2f4f6f).concat(person(pick(COATS), 0x3b4552, true));
+  else parts = [[box(0.7, 0.12, 1.9), 0, 0.75, 0.2, 0xe8e8e8], [box(0.72, 0.1, 1.5), 0, 0.84, 0.35, 0xd9762f], [sph(0.12), 0, 0.9, -0.55, 0xc9a88a], [box(0.6, 0.6, 0.05), 0, 0.45, 1.1, 0x9a9da0], [box(0.6, 0.6, 0.05), 0, 0.45, -0.7, 0x9a9da0]].concat(person(0xe7b9c3, 0xe7b9c3, false, -1.25));
+  const dir = i % 2 ? 1 : -1;
+  people.push({ mesh: mk(parts), s: rnd() * L, x: dir * (0.35 + rnd() * 0.85), dir, sp: kind === "walk" ? 1.0 + rnd() * 0.55 : 0.75, ph: rnd() * 6, kind });
+}
+
+/* lights and modes */
+const hemi = new THREE.HemisphereLight(0xffffff, 0x8c867c, 1.1); scene.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, 0.3); scene.add(amb);
+let mode = "now", lastKey = "";
+const LEG = {
+  now: `<div class="lh"><h2>現況問題</h2><button class="fold" id="fold">展開</button></div><ol><li>格子吊頂比拱低，圓拱的上半部被遮住。</li><li>冷白燈板從正上方照下來，牆面沒有層次。</li><li>吊牌和告示密集，沒有任何一面提及走廊逾百年的歷史；牆上的展示是短期攝影展。</li></ol><small>依現場照片繪製；告示數量與位置為示意。</small><div class="row"><button id="toggle">檢視改造後</button></div>`,
+  after: `<div class="lh"><h2>改造提案</h2><button class="fold" id="fold">展開</button></div><ol><li>拱內側加裝暖色（約 3000K）洗牆燈，照明由頂部移至拱與牆面；吊頂開啟以古蹟調查許可為前提。</li><li>告示整併為一套導引，紙本公告與雜項吊牌移除。</li><li>短期攝影展改為沿線 14 塊常設院史展板，僅使用離地 130–170 cm 的白牆帶，多設在候診椅對面。</li></ol><small>展板不鑽孔、可拆除；燈具可整組拆換。</small><div class="row"><button id="toggle">檢視現況</button></div>`
+};
+const setMode = m => {
+  mode = m;
+  $("mNow").setAttribute("aria-pressed", m === "now"); $("mAfter").setAttribute("aria-pressed", m === "after");
+  for (const o of NOW) o.visible = m === "now"; for (const o of AFTER) o.visible = m === "after";
+  const warm = m === "after", bg = warm ? 0xb8a084 : 0xd3d6d8;
+  scene.background = new THREE.Color(bg); scene.fog = new THREE.Fog(bg, 10, warm ? 72 : 78);
+  hemi.color.set(warm ? 0xfff0dc : 0xf6f9ff); hemi.groundColor.set(warm ? 0x8a7560 : 0x9a958c); hemi.intensity = warm ? 0.98 : 0.95;
+  amb.color.set(warm ? 0xffe2c0 : 0xffffff); amb.intensity = warm ? 0.26 : 0.25;
+  mPlaster.color.set(warm ? 0xefdfc6 : 0xe8e4da); mArch.color.set(warm ? 0xf0dcbf : 0xd9d3c8); mRoof.color.set(warm ? 0xe6cfae : 0xe9e1d4);
+  const lg = $("legend"), wasMin = lg.classList.contains("min");
+  lg.innerHTML = LEG[m]; $("fold").textContent = wasMin ? "展開" : "收起";
+  $("toggle").onclick = () => setMode(m === "now" ? "after" : "now");
+  $("fold").onclick = () => { lg.classList.toggle("min"); $("fold").textContent = lg.classList.contains("min") ? "展開" : "收起"; };
+  lastKey = "";
+};
+$("mNow").onclick = () => setMode("now"); $("mAfter").onclick = () => setMode("after");
+
+/* movement */
+const me = { s: 1.0, x: -1.0, yaw: 0.62, pitch: -0.04 };
+const keys = new Set(); let hold = 0, auto = false, glide = null, autoWait = 0, curStop = -1, dismissed = "";
+const ease = t => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+const angTo = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const glideTo = (s, x, yaw, dur, done) => { glide = { s0: me.s, x0: me.x, y0: me.yaw, p0: me.pitch, s1: s, x1: x, y1: yaw == null ? me.yaw : angTo(me.yaw, yaw), t: 0, dur, done }; };
+const pose = p => { const s = p.s - 2.4, x = -p.side * 0.55; return { s, x, yaw: Math.atan2(p.side * 2.165 - x, p.s - s), pitch: -0.05 }; };
+const markList = i => { for (const b of document.querySelectorAll("#list button")) b.classList.toggle("on", +b.dataset.i === i); };
+const stopAuto = () => { auto = false; $("auto").setAttribute("aria-pressed", false); };
+const goStop = (i, fromAuto) => {
+  i = Math.max(0, Math.min(STOPS.length - 1, i)); const q = pose(STOPS[i]);
+  if (!fromAuto) stopAuto();
+  curStop = i; dismissed = ""; markList(i);
+  glideTo(q.s, q.x, q.yaw, Math.min(3.2, 0.7 + Math.abs(q.s - me.s) / 70), () => { lastKey = ""; if (auto) autoWait = 7; });
+};
+const nextIdx = dir => {
+  if (curStop >= 0) return curStop + dir;
+  if (dir > 0) { const i = STOPS.findIndex(p => p.s - 2.4 > me.s + 0.5); return i < 0 ? STOPS.length - 1 : i; }
+  let i = 0; STOPS.forEach((p, k) => { if (p.s - 2.4 < me.s - 0.5) i = k; }); return i;
+};
+$("prev").onclick = () => goStop(nextIdx(-1)); $("next").onclick = () => goStop(nextIdx(1));
+$("list").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) goStop(+b.dataset.i); });
+$("sheetList").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) { $("sheet").hidden = true; goStop(+b.dataset.i); } });
+$("where").onclick = () => { $("sheet").hidden = false; };
+const startAuto = i => { auto = true; $("auto").setAttribute("aria-pressed", true); if (mode === "now") setMode("after"); goStop(i, true); };
+$("auto").onclick = () => auto ? stopAuto() : startAuto(Math.min(STOPS.length - 1, Math.max(0, nextIdx(1))));
+$("sheetAuto").onclick = () => { $("sheet").hidden = true; startAuto(0); };
+addEventListener("keydown", e => { if (document.querySelector(".veil:not([hidden])")) return; const k = e.key.toLowerCase(); if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(k)) { keys.add(k); if (k !== "shift") { glide = null; stopAuto(); curStop = -1; } if (k.startsWith("arrow")) e.preventDefault(); } });
+addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+addEventListener("blur", () => { keys.clear(); hold = 0; });
+const holdBtn = (el, v) => { el.addEventListener("pointerdown", e => { e.preventDefault(); hold = v; glide = null; stopAuto(); curStop = -1; el.setPointerCapture(e.pointerId); }); for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(ev, () => hold = 0); };
+holdBtn($("fwd"), 1); holdBtn($("back"), -1);
+
+/* drag to look, tap the floor to walk there */
+let drag = null, lookT = 0; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+cvs.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: me.yaw, pitch: me.pitch, t: performance.now(), moved: false }; cvs.setPointerCapture(e.pointerId); });
+cvs.addEventListener("pointermove", e => { if (!drag) return; if (e.pointerType === "mouse" && e.buttons === 0) { drag = null; return; } lookT = performance.now(); const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 7) { drag.moved = true; if (glide) glide = null; } if (!drag.moved) return; const k = 3.0 / Math.max(innerWidth, 380); me.yaw = drag.yaw - dx * k * 1.25; me.pitch = Math.max(-0.5, Math.min(0.55, drag.pitch + dy * k)); });
+cvs.addEventListener("pointerup", e => {
+  if (drag && !drag.moved && performance.now() - drag.t < 450) {
+    const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera); const hit = ray.intersectObject(floorMesh)[0];
+    if (hit) { const s = Math.max(0.4, Math.min(L - 0.4, -hit.point.z)), x = Math.max(-1.6, Math.min(1.6, hit.point.x)); stopAuto(); curStop = -1; glideTo(s, x, null, Math.min(2.4, 0.35 + Math.hypot(s - me.s, x - me.x) / 7)); }
+  }
+  drag = null;
+});
+cvs.addEventListener("pointercancel", () => drag = null); cvs.addEventListener("lostpointercapture", () => drag = null);
+
+/* story card: the three reading layers */
+const story = $("story");
+const card = (p, layer) => {
+  const i = STOPS.indexOf(p);
+  if (mode === "now") return `<div class="lay">現況｜${p.place}</div><h3>現場未設說明</h3><p>${p.none || NONE}</p><p class="sm">改造後此處展板：${p.year}　${p.title}</p><div class="row"><button class="solid" data-act="after">檢視改造後展板</button>${i < STOPS.length - 1 ? `<button data-act="next" data-i="${i}">下一站 ▶</button>` : ""}</div>`;
+  if (layer === 1) return `<div class="lay">${p.place}｜第一層｜約 3 秒｜路過者</div><h3>${p.year}</h3><p>以年份與照片吸引目光，行進間即可辨識；靠近後可閱讀第二層的標題與說明。</p>`;
+  return `<div class="lay">${p.place}｜第二層｜約 15 秒｜放慢腳步者</div><h3>${p.title}</h3><p>${p.body}</p>${p.extra ? `<p class="sm">${p.extra}</p>` : ""}<div class="row"><button class="solid" data-act="deep" data-i="${i}">第三層：候診時延伸閱讀</button>${i < STOPS.length - 1 ? `<button data-act="next" data-i="${i}">下一站 ▶</button>` : ""}</div>`;
+};
+story.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const a = b.dataset.act;
+  if (a === "after") setMode("after");
+  if (a === "deep") openDeep(STOPS[+b.dataset.i]);
+  if (a === "next") goStop(+b.dataset.i + 1, auto);
+  if (a === "close") { dismissed = lastKey; story.classList.remove("on"); }
+});
+const openDeep = p => {
+  const im = p.img && IMG[p.img] ? `<figure><img src="${IMG[p.img]}" alt=""><figcaption>${p.cap || ""}</figcaption></figure>` : "";
+  $("deepBody").innerHTML = `<button class="x" data-close aria-label="關閉">✕</button><div class="serif" style="color:var(--brick);font-size:15px">${p.place}｜第三層｜候診時</div><h2>${p.year}</h2><p class="sub">${p.title}</p>${im}${p.deep}<p class="note">實際展板於這一層放置 QR code，連結院方既有的<a href="https://www.ntuh.gov.tw/secret/Fpage.action?fid=8717">線上環景導覽與影音導覽</a>，不另建網站。</p>`;
+  $("deep").hidden = false; $("deepBody").querySelector("button").focus(); stopAuto();
+};
+document.addEventListener("click", e => { if (e.target.matches("[data-close]") || (e.target.classList.contains("veil") && e.target.id !== "intro")) e.target.closest(".veil").hidden = true; });
+addEventListener("keydown", e => { if (e.key === "Escape") for (const v of document.querySelectorAll(".veil")) if (v.id !== "intro") v.hidden = true; });
+$("openAbout").onclick = () => { $("about").hidden = false; };
+const tip = () => { const t = $("tip"); t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 2600); };
+const fsOk = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+const goFs = () => { const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (fsOk && f && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { const p = f.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {} } };
+if (fsOk) { $("fs").hidden = false; $("fs").onclick = () => { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else goFs(); }; document.addEventListener("fullscreenchange", () => { $("fs").textContent = document.fullscreenElement ? "結束全螢幕" : "全螢幕"; }); }
+const start = m => { $("intro").hidden = true; goFs(); setMode(m); cvs.focus(); tip(); };
+$("goNow").onclick = () => start("now"); $("goAfter").onclick = () => start("after");
+
+const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 78 : 66; camera.updateProjectionMatrix(); };
+addEventListener("resize", resize); resize();
+if (innerWidth > 1100) $("legend").classList.remove("min");
+
+let last = performance.now(), lastWhere = "", lastS = -1;
+const items = [...document.querySelectorAll("#list button")];
+const tick = now => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const mv = hold + (keys.has("w") || keys.has("arrowup") ? 1 : 0) - (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
+  const turn = (keys.has("a") || keys.has("arrowleft") ? 1 : 0) - (keys.has("d") || keys.has("arrowright") ? 1 : 0);
+  me.yaw -= turn * 1.7 * dt;
+  if (glide) {
+    glide.t += dt; const k = ease(Math.min(1, glide.t / glide.dur));
+    me.s = lin(glide.s0, glide.s1, k); me.x = lin(glide.x0, glide.x1, k); me.yaw = lin(glide.y0, glide.y1, k); me.pitch = lin(glide.p0, -0.05, k);
+    if (glide.t >= glide.dur) { const d = glide.done; glide = null; if (d) d(); }
+  } else if (mv) { const v = mv * 2.4 * (keys.has("shift") ? 2.2 : 1) * dt; me.s += Math.cos(me.yaw) * v; me.x += Math.sin(me.yaw) * v; }
+  if (auto && !glide && autoWait > 0) { autoWait -= dt; if (autoWait <= 0) { if (curStop < STOPS.length - 1) goStop(curStop + 1, true); else stopAuto(); } }
+  if (!drag && !glide && now - lookT > 1400) me.pitch += (-0.05 - me.pitch) * Math.min(1, dt * 2.2);
+  me.s = Math.max(0.4, Math.min(L - 0.4, me.s)); me.x =Math.max(-1.75, Math.min(1.75, me.x));
+  const f = fy(me.s) + EYE, cp = Math.cos(me.pitch);
+  camera.position.set(me.x, f, -me.s);
+  camera.lookAt(me.x + Math.sin(me.yaw) * cp, f + Math.sin(me.pitch), -(me.s + Math.cos(me.yaw) * cp));
+  for (const q of people) {
+    q.s += q.dir * q.sp * dt; if (q.s > L) q.s -= L; if (q.s < 0) q.s += L;
+    const d = Math.hypot(q.s - me.s, q.x - me.x), off = d < 1.3 ? (q.x >= me.x ? 1 : -1) * (1.3 - d) * 0.7 : 0;
+    q.mesh.position.set(Math.max(-1.5, Math.min(1.5, q.x + off)), fy(q.s) + (q.kind === "walk" ? Math.abs(Math.sin(now / 260 + q.ph)) * 0.03 : 0), -q.s);
+    q.mesh.rotation.y = q.dir > 0 ? Math.PI : 0;
+    const op = Math.max(0.12, Math.min(1, (d - 1.2) / 2.2)); q.mesh.material.opacity = op; q.mesh.material.depthWrite = op > 0.95;
+  }
+  let best = null;
+  if (!glide) for (const p of STOPS) {
+    const ds = p.s - me.s, dx = p.side * 2.165 - me.x, d = Math.hypot(ds, dx), b = Math.atan2(dx, ds);
+    const a = Math.abs(Math.atan2(Math.sin(b - me.yaw), Math.cos(b - me.yaw)));
+    if (d < 9 && a < 1.0 && (!best || d < best.d)) best = { p, d };
+  }
+  const key = best ? best.p.id + (best.d > 4.3 ? "1" : "2") + mode : "";
+  if (key !== lastKey) { lastKey = key; if (!best || key === dismissed) story.classList.remove("on"); else { story.innerHTML = `<button class="x" data-act="close" aria-label="關閉說明">✕</button>` + card(best.p, best.d > 4.3 ? 1 : 2); story.classList.add("on"); } }
+  if (Math.abs(me.s - lastS) > 0.05) {
+    lastS = me.s;
+    const w = placeName(me.s); if (w !== lastWhere) { lastWhere = w; $("where").innerHTML = `${w}<small>點此選擇地點</small>`; }
+    const c = el => el.offsetTop + el.offsetHeight / 2;
+    let y;
+    if (me.s <= STOPS[0].s) y = c(items[0]) * Math.max(0.15, me.s / STOPS[0].s);
+    else { let i = STOPS.findIndex(p => p.s > me.s); if (i < 0) y = c(items[items.length - 1]); else y = lin(c(items[i - 1]), c(items[i]), (me.s - STOPS[i - 1].s) / (STOPS[i].s - STOPS[i - 1].s)); }
+    $("meDot").style.top = y + "px";
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+};
+
+const load = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+const fontsReady = Promise.race([Promise.all([document.fonts.load(`700 60px "Noto Serif TC"`, "日治時期入院洗腳紅磚建築整建煤渣層緩坡天井景福通道父親捐腎楊英風浮雕痌瘝在抱東址落成市定古蹟嬰兒房擁擠竹簍兒童醫院海報展院史室閉館博物館"), document.fonts.load(`500 36px "Noto Sans TC"`, "往兒童醫療大樓東址北端出口一二三四五六東西院方線上導覽示意")]), new Promise(r => setTimeout(r, 3500))]);
+Promise.all([fontsReady, ...["footwash", "nursery", "jingfu", "corridor"].map(k => load(IMG[k]))]).then(([, a, b, c, d]) => { Object.assign(imgs, { footwash: a, nursery: b, jingfu: c, corridor: d }); for (const j of TEX) j(); });
+
+const h = location.hash.slice(1).split("-"), hi = STOPS.findIndex(p => p.id === h[0]);
+if (h[0] === "hero") Object.assign(me, { s: 101.2, x: -0.95, yaw: 0.07, pitch: 0.03 });
+if (hi >= 0 || h.includes("after") || h.includes("now")) { $("intro").hidden = true; setMode(h.includes("after") ? "after" : "now"); if (hi >= 0) { Object.assign(me, pose(STOPS[hi])); curStop = hi; markList(hi); } }
+else setMode("now");
+requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>
