@@ -84,7 +84,7 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(
 .dlg .row button.solid{background:var(--brick);color:#fff}
 .dlg blockquote{margin:10px 0;padding:2px 0 2px 14px;border-left:3px solid var(--brick);font-family:"Noto Serif TC",serif;font-size:17px}
 .dlg cite{display:block;font:13px/1.5 "Noto Sans TC",sans-serif;color:var(--mute);font-style:normal;margin-top:4px}
-.dlg img{width:100%;height:auto;display:block;border-radius:3px}
+.dlg img{width:auto;max-width:100%;height:auto;display:block;margin:0 auto;border-radius:3px}
 .dlg figcaption{font-size:13px;color:var(--mute);margin:4px 0 10px}
 .dlg figure{margin:8px 0}
 .dlg ol{padding-left:1.3em;font-size:14px}
@@ -169,7 +169,7 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(
 <li>總統府新聞〈副總統主持景福通道啟用典禮〉（1995/6/19）。<a href="https://www.president.gov.tw/NEWS/22662">連結</a></li>
 <li>Flynn JE, et al. Light Des Appl 1977:6–15，經 NIST 文獻回顧 NISTIR 5119 轉述（原文未讀）：洗牆光讓空間顯得寬敞。</li>
 <li>《文化資產保存法》第 24 條；ICOMOS《Venice Charter》（1964）第 12、13 條。</li>
-<li>展板照片：洗腳台取自臺大醫院官網〈西址〉；1979 嬰兒房取自上列海報展第 19 頁；景福通道光廊由林軒名攝（2026/11）；走廊現況由阿道攝（CC BY-SA 4.0）。3D 模型為本組以 three.js 繪製。</li>
+<li>臺大醫院秘書室〈數位院史室〉（2025）：〈臺北醫院第一年報告〉、院史室沿革、醫院博物館與鍋爐室。</li><li>展板照片：洗腳台取自臺大醫院官網〈西址〉；1979 嬰兒房、1991《民生報》剪報、西址紅磚建築、2008 兒童醫療大樓開幕取自上列海報展第 19、20、2、30 頁；〈臺北醫院第一年報告〉書影與博物館立面圖取自〈數位院史室〉；器官移植 50 週年記者會取自臺大醫院健康電子報第 130 期；景福通道光廊與走廊人流由林軒名攝（2026/11）；走廊現況由阿道攝（CC BY-SA 4.0）。楊英風浮雕一則未找到可註明出處的照片，維持文字版。3D 模型為本組以 three.js 繪製。</li>
 </ol>
 </div>
 </div>
@@ -199,20 +199,20 @@ const STOPS = [
     body: "日治時期，進醫院前要在大門右側的洗腳台洗淨雙腳和木屐；走廊鋪檜木地板，上面再鋪牛皮，醫護人員要換拖鞋。",
     deep: `<blockquote>「在日治時期，地板以檜木鋪設，上鋪牛皮，當時醫護人員均需換上拖鞋，以免損傷皮面地板。」<cite>${SRC_WEST}中央走廊介紹</cite></blockquote><p>據臺大醫院官網，日治時期臺灣仍屬農耕社會，民眾多穿木屐，因此規定進入醫院前須洗淨雙腳與木屐。洗腳台至今保留扶手、地面排水孔，以及拆除水龍頭後的痕跡。</p>`,
     cap: "洗腳台，在西址大門入口右側。照片：臺大醫院官網〈西址〉", none: "洗腳台保留在大門入口右側，周邊沒有任何解說，經過的人無從得知它的用途與由來。" },
-  { id: "y1895", s: 17.5, side: 1, place: "大門內・一東西前", year: "1895", big: "1895",
+  { id: "y1895", s: 17.5, side: 1, place: "大門內・一東西前", year: "1895", big: "1895", img: "report1895", cap: "〈臺北醫院第一年報告〉書影。圖：臺大醫院秘書室〈數位院史室〉（2025）典藏文獻 01",
     title: "創院於大稻埕，1898 年遷到現址",
     body: "臺大醫院 1895 年創立於大稻埕，1898 年遷到現在的位置。這條走廊所在的紅磚建築，是之後在原址整建而成。",
-    deep: `<p>醫院創立後三年即遷至現址；現存的紅磚建築自 1912 年起在原址分期整建。</p><p class="note">資料：本組書面報告大事記，依臺大醫院官網與院史室資料整理。</p>` },
+    deep: `<p>2005 年，林吉崇教授與張秀蓉教授在日本東京大學圖書館找到〈臺北醫院第一年報告〉，文獻記載 1895 年（明治 28 年）6 月 18 日創設「大日本臺灣病院」。醫院創立後三年即遷至現址；現存的紅磚建築自 1912 年起在原址分期整建。</p><p class="note">資料：臺大醫院秘書室〈數位院史室〉（2025）；本組書面報告大事記。</p>` },
   { id: "brick", s: 27.5, side: 1, place: "一東西", year: "1912–1921", img: "corridor",
     title: "紅磚建築整建，台基抬高半層",
     body: "西址紅磚建築 1912 年開始整建，1921 年完工。大門前有石階，台基抬高半層樓，官網說這是古典建築的做法，可以防潮。",
     deep: `<p>據臺大醫院官網，西址建築的台基抬高半層樓，屬古典建築的做法，可以防潮，適合醫院使用。紅磚建築自 1912 年開始整建，1921 年完工，1998 年列為臺北市市定古蹟。</p>`,
     cap: "中央走廊現況。攝影：阿道，Wikimedia Commons，CC BY-SA 4.0" },
-  { id: "slag", s: 37.5, side: -1, place: "一東西至二東西之間", year: "建築", big: "20 cm",
+  { id: "slag", s: 37.5, side: -1, place: "一東西至二東西之間", year: "建築", big: "20 cm", img: "floor", cap: "中央走廊地面現況；煤渣層在地板內部，從表面看不到。攝影：阿道，Wikimedia Commons，CC BY-SA 4.0，本組裁切",
     title: "走廊地板裡的煤渣層",
     body: "一東西到四東西是紅磚古建築。這一段走廊地板厚 30 到 50 公分，中間夾著 20 公分的煤渣層，用來防漏水、通風和防震。",
     deep: `<p>據臺大醫院官網，一東西至四東西為紅磚古建築，走廊地板厚 30 至 50 公分，中間夾有約 20 公分的煤渣層，具有防漏、通風與防震的作用。這一則放在走廊地面最常被踩過、卻最少被注意的位置。</p>` },
-  { id: "slope", s: 47.5, side: 1, place: "二東西前", year: "建築", big: "緩坡",
+  { id: "slope", s: 47.5, side: 1, place: "二東西前", year: "建築", big: "緩坡", img: "slopeimg", cap: "病床與輪椅經過走廊（五東西一帶）。攝影：林軒名（2026/11），本組裁切",
     title: "地面向北慢慢降低",
     body: "走廊南端抬高半層樓，向北分段緩降，每降一段又稍微上升，官網說是為了阻止病床車或輪椅向前衝。",
     deep: `<blockquote>走廊以緩坡分段下降，每段末端略為上升，目的在「阻止病床車或輪椅向前衝」。<cite>${SRC_WEST}</cite></blockquote><p>本模擬的地面依此描述起伏，坡度幅度未經實測。</p>` },
@@ -222,7 +222,7 @@ const STOPS = [
     deep: `<p>景福通道於 1995 年 6 月啟用，連接東址與西址；同年 5 月院史室啟用。東址的病人與家屬多由此進入中央走廊，因此這個路口也是本提案計數人流的成效評估點。</p><p class="note">資料：總統府新聞（1995/6/19）；臺大醫院〈院史室導覽〉。</p>`,
     cap: "景福通道形象光廊。攝影：林軒名（2026/11）",
     extra: "成效評估點：改造前後各選同一平日時段，在此路口計數 1 分鐘內通過與駐足閱讀展板的人數。" },
-  { id: "kidney", s: 87.5, side: 1, place: "三東西", year: "1968", big: "1968",
+  { id: "kidney", s: 87.5, side: 1, place: "三東西", year: "1968", big: "1968", img: "organ50", cap: "2018 年臺大醫院器官移植 50 週年記者會。照片：臺大醫院健康電子報第 130 期（2018/9）",
     title: "父親捐腎給兒子",
     body: "1968 年，一位父親捐出腎臟給兒子，完成臺大醫院第一例腎臟移植。院方 2018 年的新聞稿稱這是亞洲第一例。",
     deep: `<p>臺大醫院電子報〈腎誕 1000〉回顧，院內第一例腎臟移植為父親捐腎給兒子。院方 2018 年器官移植 50 週年新聞稿寫 1968 年 5 月 27 日完成亞洲第一例腎臟移植。原文未載病人姓名。</p>` },
@@ -230,15 +230,15 @@ const STOPS = [
     title: "楊英風浮雕〈痌瘝在抱〉",
     body: "1980 年，雕塑家楊英風完成浮雕〈痌瘝在抱〉，刻畫醫師和護理師照顧病人的樣子。",
     deep: `<p>據臺大醫院官網〈西址〉，楊英風的浮雕〈痌瘝在抱〉以醫師與護理師照護病人為題。「痌瘝在抱」意指把他人的病痛放在心上。浮雕的實際位置以院方標示為準，本模擬未標出。</p>` },
-  { id: "court", s: 127.5, side: 1, place: "五東西", year: "建築", big: "天井",
+  { id: "court", s: 127.5, side: -1, place: "五東西", year: "建築", big: "天井", img: "windows", cap: "五東西一帶，走廊東側（五東）的窗戶。攝影：林軒名（2026/11），本組裁切",
     title: "棟與棟之間的天井與綠地",
     body: "各棟之間留有天井或綠地，讓陽光和風進到走廊與病房。走廊另一側的窗外就是天井。",
-    deep: `<p>據臺大醫院官網，西址各棟之間留有天井或綠地，讓陽光與風進入室內。本模擬在五東西一帶的西側牆面畫出窗戶，窗外天井的實際位置以現場為準。</p>` },
-  { id: "e1991", s: 152.5, side: -1, place: "六東西・原攝影展牆面", year: "1991", big: "1991",
+    deep: `<p>據臺大醫院官網，西址各棟之間留有天井或綠地，讓陽光與風進入室內。依現場照片，五東西一帶的走廊東側有一排窗戶，本模擬照此畫出；窗外天井的實際範圍以現場為準。</p>` },
+  { id: "e1991", s: 152.5, side: -1, place: "六東西・原攝影展牆面", year: "1991", big: "1991", img: "news1991", cap: "1991 年 10 月 3 日《民生報》〈小小病童 快樂新居行〉。圖：〈兒醫大樓10週年慶海報展〉第 20 頁（2018）",
     title: "東址落成，小兒部遷往東址",
     body: "1991 年 8 月，小兒部病童搬到東址；同年 10 月東址落成。",
     deep: `<p>據〈兒醫大樓10週年慶海報展〉第 20 頁，小兒部病童於 1991 年 8 月遷至東址。同年 10 月東址落成。</p><p>這一段牆面現在掛的是短期攝影展。改造後改為常設院史展板，讓走廊上的展示和這棟建築本身的歷史連在一起。</p>` },
-  { id: "heritage", s: 167.5, side: 1, place: "北段", year: "1998", big: "1998",
+  { id: "heritage", s: 167.5, side: 1, place: "北段", year: "1998", big: "1998", img: "westbrick", cap: "西址紅磚建築。圖：〈兒醫大樓10週年慶海報展〉第 2 頁（2018）",
     title: "西址列為臺北市市定古蹟",
     body: "1998 年，西址紅磚建築列為臺北市市定古蹟。本提案的燈具和展板都以不鑽孔、可拆除為原則。",
     deep: `<p>西址於 1998 年列為臺北市市定古蹟。依《文化資產保存法》第 24 條，古蹟的修復與再利用須經主管機關審查；本提案的洗牆燈具先送審，展板掛在既有掛軌或獨立板材上，拆除後不留痕跡。</p>` },
@@ -247,14 +247,14 @@ const STOPS = [
     body: "1979 年，西址嬰兒房擁擠，許多新生兒沒有嬰兒床，只能睡在竹簍或茶几上。1991 年小兒部搬到東址，2008 年兒童醫院營運。",
     deep: `<blockquote>「兒科早期在西址的嬰兒房及病房，空間狹小過於擁擠，許多新生兒無嬰兒床可睡，只能放置竹簍或茶几上。」<cite>臺大醫院〈兒醫大樓10週年慶海報展〉第 19 頁（2018）</cite></blockquote><p>1991 年 8 月小兒部病童遷至東址，2008 年兒童醫院正式營運。現今走廊北端出口通往兒童醫療大樓，因此這塊展板設於北段。嬰兒房當年在西址的確切位置，海報未載明。</p>`,
     cap: "1979 年嬰兒房擁擠情形。照片：同上海報展第 19 頁", none: "這段走廊通往兒童醫療大樓，牆面目前沒有任何關於兒科在西址歷史的說明。" },
-  { id: "child", s: 212.5, side: 1, place: "北端出口前", year: "2008・2018", big: "2018",
+  { id: "child", s: 212.5, side: 1, place: "北端出口前", year: "2008・2018", big: "2018", img: "open2008", cap: "2008 年 12 月 27 日兒童醫療大樓開幕。圖：〈兒醫大樓10週年慶海報展〉第 30 頁（2018）",
     title: "兒童醫院營運，十週年海報展在此展出",
     body: "2008 年兒童醫院正式營運。2018 年 12 月到 2019 年 3 月，兒醫大樓十週年海報展的展區就包括這條走廊。",
     deep: `<p>中央走廊曾多次舉辦院史相關展覽：2009 年中沙醫療團 30 週年回顧展、2018 年兒醫大樓十週年海報展，展期都只有數個月。本提案希望把短期展覽的內容，留成走廊上的常設展板。</p><p class="note">資料：臺大醫院〈院史室導覽〉歷年展覽。</p>` },
-  { id: "museum", s: 217.5, side: -1, place: "北端出口", year: "2025–2028", big: "2028",
+  { id: "museum", s: 217.5, side: -1, place: "北端出口", year: "2025–2028", big: "2028", img: "museum", cap: "鍋爐室（含洗衣房）將再生為臺大醫院博物館。圖：臺大醫院秘書室〈數位院史室〉（2025）",
     title: "院史室閉館，醫院博物館預計 2028 年底啟用",
     body: "院史室 2025 年 2 月起不再對外開放，醫院博物館預計 2028 年底啟用。這段期間，院方以線上環景導覽與影音導覽介紹院史。",
-    deep: `<p>院史室閉館到博物館啟用之間約有四年。本提案的展板第三層以 QR code 連結院方既有的<a href="https://www.ntuh.gov.tw/secret/Fpage.action?fid=8717">線上環景導覽與影音導覽</a>，讓走廊在這段期間承接院史介紹。</p>` }
+    deep: `<p>醫院博物館設在西址八、九東建築群的鍋爐室（含洗衣房及煙囪）。鍋爐室 2017 年 4 月 24 日經臺北市政府文化局公告為歷史建築，在健康大樓工程中以拆解後重組的方式保存。</p><p>院史室閉館到博物館啟用之間約有四年。本提案的展板第三層以 QR code 連結院方既有的<a href="https://www.ntuh.gov.tw/secret/Fpage.action?fid=8717">線上環景導覽與影音導覽</a>，讓走廊在這段期間承接院史介紹。</p>` }
 ];
 const NONE = "此處目前沒有任何解說。";
 const placeName = s => { let b = STOPS[0]; for (const p of STOPS) if (p.s - 8 <= s) b = p; return s < 4 ? "常德街大門" : b.place; };
@@ -415,11 +415,11 @@ onFloor("both", sanit, 9.2, 1, 0.3); onFloor("both", sanit, 64.2, -1, 0.3);
 /* waiting chairs opposite the panels */
 for (const p of STOPS.slice(1)) if (p.s < 215) onFloor("both", chairRow(5), p.s, -p.side, 0.42);
 onFloor("both", chairRow(4), 186, -1, 0.42);
-for (const [s, side] of [[24.6, -1], [69.8, -1], [114, 1], [158.5, 1], [194, 1]]) onFloor("both", bin, s, side, 0.4);
+for (const [s, side] of [[24.6, -1], [69.8, -1], [114, -1], [158.5, 1], [194, 1]]) onFloor("both", bin, s, side, 0.4);
 for (const [s, side] of [[44, -1], [94, -1], [134, -1], [184, 1], [214, 1]]) onWall("both", hydrant, s, side, 1.05, 0.1);
-onWall("both", tv, 117, 1, 2.2, 0.08); onWall("both", tv, 58, -1, 2.2, 0.08);
+onWall("both", tv, 117.5, -1, 2.2, 0.08); onWall("both", tv, 58, -1, 2.2, 0.08);
 for (const [s, side] of [[24, -1], [34, -1], [74, -1], [104, -1], [139, 1], [176, -1]]) onWall("now", board(), s, side, 1.75, 0.04);
-for (const s of [111.2, 116.2, 126.2, 131.2, 136.2]) onWall("both", win, s, -1, 2.25, 0.0);
+for (const s of [111.2, 116.2, 126.2, 131.2, 136.2]) onWall("both", win, s, 1, 2.25, 0.0);
 /* today: a short-term photo exhibition; the proposal replaces it with the history panel */
 const photoCols = [0x37507a, 0x6a7c4f, 0x8c6a4a, 0x4b6d8f, 0x7a4f5f, 0x5b6b3c];
 for (let i = 0; i < 6; i++) { const s = 150.9 + i * 1.0 + (i > 2 ? 2.1 : 0); onWall("now", frame(photoCols[i]), s, -1, 2.05, 0.03); onWall("now", [[box(0.01, 0.75, 0.01), 0, 0, 0, 0x9a9a9a]], s, -1, 2.85, 0.03); onWall("now", [[box(0.2, 0.26, 0.005), 0, 0, 0, 0xf6f6ef]], s, -1, 1.05, 0.02); }
@@ -660,7 +660,8 @@ const tick = now => {
 
 const load = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const fontsReady = Promise.race([Promise.all([document.fonts.load(`700 60px "Noto Serif TC"`, "日治時期入院洗腳紅磚建築整建煤渣層緩坡天井景福通道父親捐腎楊英風浮雕痌瘝在抱東址落成市定古蹟嬰兒房擁擠竹簍兒童醫院海報展院史室閉館博物館"), document.fonts.load(`500 36px "Noto Sans TC"`, "往兒童醫療大樓東址北端出口一二三四五六東西院方線上導覽示意")]), new Promise(r => setTimeout(r, 3500))]);
-Promise.all([fontsReady, ...["footwash", "nursery", "jingfu", "corridor"].map(k => load(IMG[k]))]).then(([, a, b, c, d]) => { Object.assign(imgs, { footwash: a, nursery: b, jingfu: c, corridor: d }); for (const j of TEX) j(); });
+const KEYS = Object.keys(IMG);
+Promise.all([fontsReady, ...KEYS.map(k => load(IMG[k]))]).then(([, ...arr]) => { KEYS.forEach((k, i) => { imgs[k] = arr[i]; }); for (const j of TEX) j(); });
 
 const h = location.hash.slice(1).split("-"), hi = STOPS.findIndex(p => p.id === h[0]);
 if (h[0] === "hero") Object.assign(me, { s: 101.2, x: -0.95, yaw: 0.07, pitch: 0.03 });
